@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VOLT Software Solutions · Test de Personalidad MBTI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#151330;          /* azul-índigo casi negro */
+    --ink-soft:#655F8C;
+    --paper:#F3F1FB;        /* lavanda muy claro */
+    --card:#FFFFFF;
+    --teal:#5B3DF5;         /* violeta eléctrico — color primario de marca */
+    --teal-dark:#3E29C4;
+    --gold:#FF3D81;         /* magenta — acento secundario de marca */
+    --line:#DCD8EF;
+    --a-col:#5B3DF5;
+    --b-col:#FF3D81;
+    --radius:12px;
+    font-size:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.5;
+    min-height:100vh;
+  }
+  .mono{font-family:'JetBrains Mono',monospace}
+
+  /* ---------- ENCABEZADO ---------- */
+  header{
+    background:var(--ink);
+    color:#fff;
+    padding:14px 28px;
+    display:flex;align-items:center;gap:16px;
+    position:sticky;top:0;z-index:10;
+    box-shadow:0 2px 10px rgba(27,39,51,.25);
+  }
+  header .brand{display:flex;align-items:center;gap:12px}
+  header .brand-name{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.05rem;letter-spacing:.04em}
+  header .brand-sub{font-size:.72rem;color:#AFC3D2;letter-spacing:.14em;text-transform:uppercase}
+  header .date-chip{margin-left:auto;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);
+    padding:6px 14px;border-radius:99px;font-size:.8rem}
+
+  main{max-width:960px;margin:0 auto;padding:32px 20px 80px}
+
+  .screen{display:none}
+  .screen.active{display:block;animation:fadeIn .35s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* ---------- PORTADA / CARÁTULA ---------- */
+  .cover{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;box-shadow:0 8px 30px rgba(27,39,51,.08);
+  }
+  .cover-hero{
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,.14) 1px, transparent 1.4px) 0 0/22px 22px,
+      linear-gradient(135deg,var(--ink) 0%, #241C52 55%, var(--teal-dark) 100%);
+    color:#fff;padding:48px 40px;text-align:center;position:relative;
+  }
+  .cover-hero .logo-big{margin:0 auto 18px}
+  .cover-hero h1{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.9rem;letter-spacing:.02em}
+  .cover-hero .tagline{color:#BFD6DE;margin-top:6px;font-size:.95rem}
+  .cover-hero .valor{
+    display:inline-block;margin-top:16px;background:var(--gold);color:#2b2005;
+    font-weight:700;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;
+    padding:5px 14px;border-radius:99px;
+  }
+  .cover-body{padding:36px 40px 44px}
+  .cover-body h2{font-size:1.15rem;margin-bottom:4px}
+  .cover-body p.help{color:var(--ink-soft);font-size:.9rem;margin-bottom:24px}
+  .field{margin-bottom:18px}
+  .field label{display:block;font-weight:600;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px}
+  .field input{
+    width:100%;padding:13px 15px;font-size:1rem;font-family:inherit;
+    border:1.5px solid var(--line);border-radius:10px;background:#FBFCFD;color:var(--ink);
+    transition:border-color .15s;
+  }
+  .field input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,124,123,.15)}
+  .field .fecha-box{
+    display:flex;align-items:center;gap:10px;padding:13px 15px;
+    border:1.5px dashed var(--line);border-radius:10px;background:#FBFCFD;font-weight:600;
+  }
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;justify-content:center;
+    background:var(--teal);color:#fff;border:none;cursor:pointer;
+    font-family:inherit;font-weight:700;font-size:1rem;
+    padding:14px 30px;border-radius:10px;transition:background .15s, transform .1s;
+  }
+  .btn:hover{background:var(--teal-dark)}
+  .btn:active{transform:scale(.98)}
+  .btn.block{width:100%;margin-top:10px}
+  .btn.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}
+  .btn.ghost:hover{background:rgba(14,124,123,.08)}
+  .err{color:#B4552D;font-size:.85rem;margin-top:8px;display:none;font-weight:600}
+
+  /* ---------- TEST ---------- */
+  .test-top{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 24px;margin-bottom:22px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;
+  }
+  .test-top .who{font-weight:700}
+  .test-top .who small{display:block;font-weight:500;color:var(--ink-soft);font-size:.78rem}
+  .progress-wrap{flex:1;min-width:220px}
+  .progress-label{display:flex;justify-content:space-between;font-size:.78rem;color:var(--ink-soft);margin-bottom:5px}
+  .progress-bar{height:9px;background:var(--line);border-radius:99px;overflow:hidden}
+  .progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .25s}
+
+  .instrucciones{
+    background:#FFF9EC;border:1px solid #EAD9AE;border-radius:var(--radius);
+    padding:16px 20px;font-size:.9rem;margin-bottom:22px;color:#5A4A1E;
+  }
+  .instrucciones strong{color:#3E3213}
+
+  .q-card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px 22px;margin-bottom:12px;display:grid;
+    grid-template-columns:52px 1fr 190px;gap:16px;align-items:start;
+    transition:border-color .2s, box-shadow .2s;
+    animation:fadeIn .3s ease;
+  }
+  .q-card.answered{border-color:var(--teal)}
+  .q-num{
+    font-family:'JetBrains Mono',monospace;font-weight:600;
+    background:var(--ink);color:#fff;border-radius:9px;
+    width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:.95rem;
+  }
+  .q-card.answered .q-num{background:var(--teal)}
+  .q-text{font-weight:600;margin-bottom:6px}
+  .q-opts{font-size:.88rem;color:var(--ink-soft)}
+  .q-opts span{display:block;margin-top:3px}
+  .q-opts b{color:var(--ink)}
+  .q-select select{
+    width:100%;padding:12px 12px;font-family:inherit;font-size:.95rem;font-weight:600;
+    border:1.5px solid var(--line);border-radius:10px;background:#FBFCFD;color:var(--ink);cursor:pointer;
+  }
+  .q-select select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,124,123,.15)}
+  .missing{outline:2px solid #B4552D !important;border-radius:10px}
+
+  .finish-zone{margin-top:28px;text-align:center;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .finish-zone .btn{font-size:1.05rem;padding:16px 44px}
+  .finish-zone .btn:disabled{opacity:.45;cursor:not-allowed}
+  .finish-zone .btn:disabled:hover{background:var(--teal)}
+
+  /* ---------- SECCIONES (10 preguntas c/u) ---------- */
+  .section-head{
+    display:flex;flex-wrap:wrap;align-items:center;gap:14px;justify-content:space-between;
+    margin-bottom:18px;
+  }
+  .section-badge{
+    display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
+    border-radius:999px;padding:8px 8px 8px 18px;font-weight:700;font-size:.9rem;
+  }
+  .section-badge .n{
+    background:var(--ink);color:#fff;border-radius:999px;width:30px;height:30px;
+    display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:.85rem;
+  }
+  .section-dots{display:flex;gap:6px}
+  .section-dots span{
+    width:10px;height:10px;border-radius:50%;background:var(--line);display:inline-block;transition:background .2s, transform .2s;
+  }
+  .section-dots span.done{background:var(--teal)}
+  .section-dots span.current{background:var(--gold);transform:scale(1.25)}
+  .section-mini{min-width:160px}
+  .section-mini .progress-bar{height:7px}
+
+  /* ---------- PANTALLA DE FELICITACIÓN ---------- */
+  .congrats-overlay{
+    position:fixed;inset:0;background:rgba(27,39,51,.55);display:none;
+    align-items:center;justify-content:center;z-index:50;padding:20px;
+  }
+  .congrats-overlay.active{display:flex;animation:fadeIn .25s ease}
+  .congrats-card{
+    background:var(--card);border-radius:var(--radius);max-width:440px;width:100%;
+    text-align:center;padding:40px 32px 34px;box-shadow:0 20px 60px rgba(27,39,51,.35);
+    position:relative;overflow:hidden;
+  }
+  .congrats-card::before{
+    content:"";position:absolute;top:-40px;left:0;right:0;height:80px;
+    background:linear-gradient(135deg,var(--gold),var(--teal));opacity:.15;
+  }
+  .congrats-emoji{font-size:3rem;margin-bottom:6px}
+  .congrats-card h2{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.35rem;margin-bottom:8px}
+  .congrats-card p{color:var(--ink-soft);font-size:.95rem;margin-bottom:22px}
+  .congrats-card .mini-progress{margin-bottom:22px}
+  .congrats-card .mini-progress .progress-label{justify-content:center;gap:8px}
+
+  /* ---------- RESULTADOS ---------- */
+  .res-hero{
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,.14) 1px, transparent 1.4px) 0 0/22px 22px,
+      linear-gradient(135deg,var(--teal-dark),var(--ink));
+    color:#fff;border-radius:var(--radius);padding:44px 36px;text-align:center;margin-bottom:24px;
+    position:relative;overflow:hidden;
+  }
+  .res-hero .lbl{font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:#B9AEFF;
+    opacity:0;animation:heroFade .5s ease .1s forwards;}
+  .terminal{
+    display:inline-block;text-align:left;background:rgba(8,6,24,.55);border:1px solid rgba(255,255,255,.14);
+    border-radius:10px;margin:16px auto 4px;min-width:260px;box-shadow:0 12px 34px rgba(0,0,0,.25);
+  }
+  .terminal-bar{display:flex;gap:6px;align-items:center;padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.1)}
+  .terminal-bar span{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .terminal-bar span:nth-child(1){background:#FF5F57}
+  .terminal-bar span:nth-child(2){background:#FEBC2E}
+  .terminal-bar span:nth-child(3){background:#28C840}
+  .terminal-bar .path{margin-left:10px;font-family:'JetBrains Mono',monospace;font-size:.68rem;color:#9C94D9}
+  .terminal-body{padding:16px 22px 22px;font-family:'JetBrains Mono',monospace;text-align:center}
+  .terminal-body .prompt{font-size:.78rem;color:#9C94D9;text-align:left;margin-bottom:6px}
+  .terminal-body .prompt::before{content:"$ ";color:#28C840}
+  .res-hero .tipo{
+    font-family:'JetBrains Mono',monospace;font-weight:700;font-size:3.6rem;letter-spacing:.14em;
+    margin:2px 0;color:#fff;
+  }
+  .res-hero .tipo::after{
+    content:"▌";color:var(--gold);margin-left:4px;animation:blink 1s step-end infinite;
+  }
+  @keyframes blink{50%{opacity:0}}
+  .res-hero .tipo span{display:inline-block;opacity:0;transform:translateY(24px) scale(.6);
+    animation:letterPop .55s cubic-bezier(.34,1.56,.64,1) forwards;}
+  .res-hero .tipo span:nth-child(1){animation-delay:.15s}
+  .res-hero .tipo span:nth-child(2){animation-delay:.32s}
+  .res-hero .tipo span:nth-child(3){animation-delay:.49s}
+  .res-hero .tipo span:nth-child(4){animation-delay:.66s}
+  @keyframes letterPop{to{opacity:1;transform:translateY(0) scale(1)}}
+  @keyframes heroFade{to{opacity:1}}
+  .res-hero .apodo{font-size:1.25rem;color:var(--gold);font-weight:700;
+    opacity:0;animation:heroFade .5s ease .85s forwards;}
+  .res-hero .persona{margin-top:14px;font-size:.9rem;color:#C6D8DF;
+    opacity:0;animation:heroFade .5s ease 1s forwards;}
+  .confetti-piece{position:absolute;top:-10px;border-radius:2px;pointer-events:none;
+    animation:confettiFall linear forwards;z-index:1;}
+  @keyframes confettiFall{
+    0%{transform:translateY(0) rotate(0deg);opacity:1}
+    100%{transform:translateY(220px) rotate(540deg);opacity:0}
+  }
+
+  /* ----- resumen "en pocas palabras" ----- */
+  .res-resumen{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;
+  }
+  .resumen-card{
+    background:var(--card);border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:var(--radius);
+    padding:18px 16px;text-align:center;opacity:0;transform:translateY(14px);
+    animation:cardRise .45s ease forwards;
+  }
+  .resumen-card:nth-child(1){animation-delay:.15s}
+  .resumen-card:nth-child(2){animation-delay:.25s}
+  .resumen-card:nth-child(3){animation-delay:.35s}
+  .resumen-card:nth-child(4){animation-delay:.45s}
+  @keyframes cardRise{to{opacity:1;transform:none}}
+  .resumen-card .icon{font-size:1.7rem;margin-bottom:8px}
+  .resumen-card .letra{font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--teal-dark);font-size:1.05rem}
+  .resumen-card .nombre{font-weight:700;font-size:.85rem;margin:2px 0 6px}
+  .resumen-card .frase{font-size:.78rem;color:var(--ink-soft);line-height:1.4}
+
+  .res-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+  .dim-card{
+    background:var(--card);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:var(--radius);padding:18px 16px;
+    opacity:0;transform:translateY(14px);animation:cardRise .45s ease forwards;
+  }
+  .dim-card:nth-child(1){animation-delay:.5s}
+  .dim-card:nth-child(2){animation-delay:.6s}
+  .dim-card:nth-child(3){animation-delay:.7s}
+  .dim-card:nth-child(4){animation-delay:.8s}
+  .dim-card h3{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:12px;text-align:center}
+  .dim-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .dim-letter{font-family:'JetBrains Mono',monospace;font-weight:600;width:22px;text-align:center}
+  .dim-track{flex:1;height:12px;background:var(--paper);border-radius:99px;overflow:hidden}
+  .dim-fill{height:100%;width:0%;border-radius:99px;transition:width 1s cubic-bezier(.22,.9,.3,1)}
+  .dim-val{font-family:'JetBrains Mono',monospace;font-size:.82rem;width:32px;text-align:right}
+  .dim-winner{margin-top:6px;text-align:center;font-weight:800;font-size:1rem}
+  .dim-winner small{display:block;font-weight:500;color:var(--ink-soft);font-size:.72rem}
+  .dim-toggle{
+    display:block;margin:12px auto 0;background:none;border:none;color:var(--teal);
+    font-family:inherit;font-weight:700;font-size:.75rem;cursor:pointer;text-decoration:underline;
+  }
+  .dim-explain{
+    max-height:0;overflow:hidden;transition:max-height .3s ease;font-size:.78rem;color:var(--ink-soft);
+    text-align:left;
+  }
+  .dim-explain.open{max-height:220px;margin-top:10px}
+  .dim-explain .fila{padding:6px 0;border-top:1px dashed var(--line)}
+  .dim-explain .fila:first-child{border-top:none}
+  .dim-explain b{color:var(--ink)}
+
+  .res-desc{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px 28px;margin-bottom:20px;
+    opacity:0;transform:translateY(14px);animation:cardRise .5s ease .9s forwards;
+  }
+  .res-desc h3{margin-bottom:10px}
+  .res-desc p{color:var(--ink-soft);margin-bottom:12px}
+  .res-desc a{color:var(--teal);font-weight:700}
+
+  /* ----- acordeones: fortalezas / desafíos / entorno / compatibilidad ----- */
+  .acordeon{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    margin-bottom:12px;overflow:hidden;
+    opacity:0;transform:translateY(14px);animation:cardRise .5s ease forwards;
+  }
+  .acordeon:nth-of-type(1){animation-delay:1s}
+  .acordeon:nth-of-type(2){animation-delay:1.05s}
+  .acordeon:nth-of-type(3){animation-delay:1.1s}
+  .acordeon:nth-of-type(4){animation-delay:1.15s}
+  .acordeon summary{
+    list-style:none;cursor:pointer;padding:18px 22px;display:flex;align-items:center;gap:12px;
+    font-weight:700;font-size:.98rem;
+  }
+  .acordeon summary::-webkit-details-marker{display:none}
+  .acordeon summary .ico{font-size:1.2rem}
+  .acordeon summary .chev{margin-left:auto;transition:transform .25s ease;color:var(--ink-soft)}
+  .acordeon[open] summary .chev{transform:rotate(180deg)}
+  .acordeon .acc-body{padding:0 22px 20px;color:var(--ink-soft);font-size:.9rem}
+  .acordeon[open] .acc-body{animation:fadeIn .3s ease}
+  .acordeon ul{padding-left:20px}
+  .acordeon li{margin-bottom:6px}
+  .compat-list{display:flex;gap:12px;flex-wrap:wrap;margin-top:4px}
+  .compat-chip{
+    background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px;flex:1;min-width:180px;
+  }
+  .compat-chip .tipo-mini{font-family:'JetBrains Mono',monospace;font-weight:800;color:var(--teal-dark);margin-right:6px}
+
+  /* ----- referencias ----- */
+  .referencias{
+    background:#F4F9F5;border:1px solid #CFE3D2;border-radius:var(--radius);padding:22px 24px;margin-bottom:24px;
+    opacity:0;transform:translateY(14px);animation:cardRise .5s ease 1.2s forwards;
+  }
+  .referencias h3{margin-bottom:6px;color:var(--teal-dark)}
+  .referencias p.sub{font-size:.85rem;color:var(--ink-soft);margin-bottom:14px}
+  .ref-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+  .ref-item{
+    display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #CFE3D2;border-radius:10px;
+    padding:12px 14px;text-decoration:none;color:var(--ink);font-size:.85rem;font-weight:600;
+    transition:transform .15s, box-shadow .15s;
+  }
+  .ref-item:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(14,124,123,.15)}
+  .ref-item .ico{font-size:1.1rem}
+  .ref-item small{display:block;font-weight:500;color:var(--ink-soft);font-size:.72rem}
+
+  .hoja{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:8px 26px 24px;margin-bottom:24px;overflow-x:auto;
+    opacity:0;transform:translateY(14px);animation:cardRise .5s ease 1.3s forwards;
+  }
+  .hoja summary{
+    list-style:none;cursor:pointer;padding:16px 0;font-weight:700;display:flex;align-items:center;gap:10px;
+  }
+  .hoja summary::-webkit-details-marker{display:none}
+  .hoja summary .chev{margin-left:auto;transition:transform .25s ease;color:var(--ink-soft)}
+  .hoja[open] summary .chev{transform:rotate(180deg)}
+  .hoja p{font-size:.85rem;color:var(--ink-soft);margin-bottom:14px}
+  .hoja table{border-collapse:collapse;width:100%;font-size:.85rem}
+  .hoja th,.hoja td{border:1px solid var(--line);padding:7px 10px;text-align:center}
+  .hoja th{background:var(--paper);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase}
+  .hoja td.sum{font-weight:800;background:#FFF6E3}
+
+  .res-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+
+  footer{
+    text-align:center;color:var(--ink-soft);font-size:.78rem;padding:26px 20px;
+    border-top:1px solid var(--line);margin-top:40px;
+  }
+
+  @media(max-width:720px){
+    .q-card{grid-template-columns:44px 1fr}
+    .q-select{grid-column:2}
+    .res-grid{grid-template-columns:repeat(2,1fr)}
+    .res-resumen{grid-template-columns:repeat(2,1fr)}
+    .res-hero .tipo{font-size:3rem}
+    header{padding:12px 16px}
+    header .brand-sub{display:none}
+    .compat-chip{min-width:100%}
+  }
+  @media print{
+    header{position:static}
+    .btn,.res-actions{display:none}
+    body{background:#fff}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <!-- LOGO VOLT (SVG original) -->
+    <svg width="42" height="42" viewBox="0 0 100 100" aria-label="Logo VOLT Software Solutions">
+      <defs>
+        <linearGradient id="voltGradHeader" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#5B3DF5"/>
+          <stop offset="1" stop-color="#FF3D81"/>
+        </linearGradient>
+      </defs>
+      <rect x="4" y="4" width="92" height="92" rx="22" fill="url(#voltGradHeader)"/>
+      <path d="M58 14 L27 56 H46 L39 87 L75 42 H54 Z" fill="#fff"/>
+    </svg>
+    <div>
+      <div class="brand-name">VOLT Software Solutions</div>
+      <div class="brand-sub">Desarrollo &amp; venta de software · San Pedro Sula, Honduras</div>
+    </div>
+  </div>
+  <div class="date-chip mono" id="fechaHeader"></div>
+</header>
+
+<main>
+
+  <!-- ============ PANTALLA 1: CARÁTULA ============ -->
+  <section class="screen active" id="scr-portada">
+    <div class="cover">
+      <div class="cover-hero">
+        <div class="logo-big">
+          <svg width="96" height="96" viewBox="0 0 100 100" aria-label="Logo VOLT Software Solutions">
+            <defs>
+              <linearGradient id="voltGradCover" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#8B76FF"/>
+                <stop offset="1" stop-color="#FF3D81"/>
+              </linearGradient>
+            </defs>
+            <rect x="4" y="4" width="92" height="92" rx="22" fill="url(#voltGradCover)"/>
+            <path d="M58 14 L27 56 H46 L39 87 L75 42 H54 Z" fill="#fff"/>
+          </svg>
+        </div>
+        <h1>Test de Personalidad MBTI</h1>
+        <div class="tagline">Myers-Briggs Type Indicator · Identificando nuestro tipo de personalidad</div>
+        <div class="valor">70 preguntas · Respuesta A o B</div>
+      </div>
+      <div class="cover-body">
+        <h2>Datos del evaluado</h2>
+        <p class="help">Complete sus datos para iniciar la prueba. Responda con la mayor sinceridad posible; si no está seguro, elija la opción que mejor se aproxime a sus características.</p>
+
+        <div class="field">
+          <label for="nombre">Nombre completo</label>
+          <input type="text" id="nombre" placeholder="Escriba su nombre completo" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="correo">Correo electrónico</label>
+          <input type="email" id="correo" placeholder="ejemplo@correo.com" autocomplete="email">
+        </div>
+        <div class="field">
+          <label>Fecha de aplicación</label>
+          <div class="fecha-box mono"><span>📅</span><span id="fechaPortada"></span></div>
+        </div>
+
+        <button class="btn block" onclick="iniciarTest()">Comenzar el test →</button>
+        <div class="err" id="errPortada">Por favor escriba su nombre completo para continuar.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PANTALLA 2: TEST ============ -->
+  <section class="screen" id="scr-test">
+    <div class="test-top">
+      <div class="who">
+        <span id="whoNombre"></span>
+        <small id="whoFecha" class="mono"></small>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>Progreso</span><span class="mono" id="progTxt">0 / 70</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+      </div>
+    </div>
+
+    <div class="instrucciones">
+      <strong>Instrucciones:</strong> El test está dividido en <strong>7 secciones de 10 preguntas</strong> para que sea más fácil de responder. Lea cada pregunta y seleccione <strong>una sola respuesta (A o B)</strong> en el menú deslizable. Al completar cada sección, avance con el botón «Siguiente sección».
+    </div>
+
+    <div class="section-head">
+      <div class="section-badge">
+        <span class="n" id="seccionNum">1</span>
+        <span>Sección <span id="seccionActualTxt">1</span> de 7</span>
+      </div>
+      <div class="section-dots" id="seccionDots"></div>
+      <div class="section-mini">
+        <div class="progress-label"><span>En esta sección</span><span class="mono" id="progSecTxt">0 / 10</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="progSecFill"></div></div>
+      </div>
+    </div>
+
+    <div id="listaPreguntas"></div>
+
+    <div class="finish-zone">
+      <button class="btn ghost" id="btnAnterior" onclick="seccionAnterior()" style="display:none">← Sección anterior</button>
+      <button class="btn" id="btnSiguiente" onclick="siguienteSeccion()" disabled>Siguiente sección →</button>
+      <div class="err" id="errTest"></div>
+    </div>
+  </section>
+
+  <!-- ============ OVERLAY: FELICITACIÓN POR SECCIÓN ============ -->
+  <div class="congrats-overlay" id="congratsOverlay">
+    <div class="congrats-card">
+      <div class="congrats-emoji" id="congratsEmoji">🎉</div>
+      <h2 id="congratsTitulo">¡Sección completada!</h2>
+      <p id="congratsTexto"></p>
+      <div class="mini-progress">
+        <div class="progress-label"><span>Progreso total</span><span class="mono" id="congratsProgTxt"></span></div>
+        <div class="progress-bar"><div class="progress-fill" id="congratsProgFill"></div></div>
+      </div>
+      <button class="btn block" onclick="continuarSeccion()" id="congratsBtn">Continuar →</button>
+    </div>
+  </div>
+
+  <!-- ============ PANTALLA 3: RESULTADOS ============ -->
+  <section class="screen" id="scr-result">
+    <div class="res-hero" id="resHero">
+      <div class="lbl">Su tipo de personalidad MBTI es</div>
+      <div class="terminal">
+        <div class="terminal-bar"><span></span><span></span><span></span><span class="path">volt@mbti:~</span></div>
+        <div class="terminal-body">
+          <div class="prompt">whoami --tipo-mbti</div>
+          <div class="tipo" id="resTipo"></div>
+        </div>
+      </div>
+      <div class="apodo" id="resApodo"></div>
+      <div class="persona" id="resPersona"></div>
+    </div>
+
+    <div class="res-resumen" id="resResumen"></div>
+
+    <div class="res-grid" id="resDims"></div>
+
+    <div class="res-desc">
+      <h3 id="descTitulo"></h3>
+      <p id="descTexto"></p>
+      <p>Más información sobre su tipo: <a id="descLink" href="#" target="_blank" rel="noopener"></a></p>
+    </div>
+
+    <details class="acordeon" open>
+      <summary><span class="ico">💪</span> Fortalezas típicas <span class="chev">▾</span></summary>
+      <div class="acc-body"><ul id="listaFortalezas"></ul></div>
+    </details>
+
+    <details class="acordeon">
+      <summary><span class="ico">🌱</span> Áreas de oportunidad <span class="chev">▾</span></summary>
+      <div class="acc-body"><ul id="listaDesafios"></ul></div>
+    </details>
+
+    <details class="acordeon">
+      <summary><span class="ico">🏢</span> Entorno ideal <span class="chev">▾</span></summary>
+      <div class="acc-body"><p id="textoEntorno"></p></div>
+    </details>
+
+    <details class="acordeon">
+      <summary><span class="ico">🤝</span> Compatibilidad con otros tipos <span class="chev">▾</span></summary>
+      <div class="acc-body">
+        <p>Ningún tipo es mejor ni peor: estas combinaciones suelen complementarse bien porque equilibran fortalezas distintas.</p>
+        <div class="compat-list" id="listaCompatibles"></div>
+      </div>
+    </details>
+
+    <div class="referencias">
+      <h3>📚 Para profundizar en tu clasificación</h3>
+      <p class="sub">Estos recursos externos amplían la teoría detrás de las 4 dimensiones y los 16 tipos MBTI.</p>
+      <div class="ref-grid">
+        <a class="ref-item" href="https://www.16personalities.com/es" target="_blank" rel="noopener">
+          <span class="ico">🧩</span><span>16Personalities<small>Perfil completo de tu tipo</small></span>
+        </a>
+        <a class="ref-item" href="https://www.myersbriggs.org" target="_blank" rel="noopener">
+          <span class="ico">🏛️</span><span>The Myers &amp; Briggs Foundation<small>Fuente oficial de la teoría</small></span>
+        </a>
+        <a class="ref-item" href="https://www.truity.com/page/16-personality-types" target="_blank" rel="noopener">
+          <span class="ico">🔎</span><span>Truity<small>Los 16 tipos explicados</small></span>
+        </a>
+        <a class="ref-item" href="https://www.verywellmind.com/personality-types-2795950" target="_blank" rel="noopener">
+          <span class="ico">🧠</span><span>Verywell Mind<small>Guía de tipos de personalidad</small></span>
+        </a>
+      </div>
+    </div>
+
+    <details class="hoja">
+      <summary>📊 Ver detalle técnico (hoja de respuestas) <span class="chev">▾</span></summary>
+      <p>Conteo de respuestas A y B por columna, igual que la hoja de respuestas física. El mayor gana en cada dimensión; en caso de empate prevalece la segunda letra (I, N, F, P).</p>
+      <table id="tablaHoja"></table>
+    </details>
+
+    <div class="res-actions">
+      <button class="btn ghost" onclick="window.print()">🖨 Imprimir / Guardar PDF</button>
+      <button class="btn" onclick="reiniciar()">Realizar nuevo test</button>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  VOLT Software Solutions — Evaluación de personalidad para procesos de selección y desarrollo de talento<br>
+  Basado en el cuestionario Myers-Briggs Type Indicator (70 ítems). Referencia: 16personalities.com
+</footer>
+
+<script>
+/* ================= DATOS: 70 PREGUNTAS ================= */
+const PREGUNTAS = [
+["En una fiesta usted interactúa","Con muchas personas, incluyendo desconocidos","Con pocas personas, preferiblemente conocidos por usted"],
+["Es usted","Más realista que especulativo","Más especulativo que realista"],
+["Es peor","Tener su mente en las nubes","Vivir en una “rutina”"],
+["Qué le impresiona más de usted","Los principios, los razonamientos","Las emociones, los sentimientos"],
+["Es usted más atraído por","Lo convincente, aunque sea teórico","Lo experimentable"],
+["Prefiere usted trabajar","Con base en fechas límites","Con flexibilidad en fechas o plazos"],
+["Toma usted sus decisiones","Muy cuidadosamente","Algo impulsivamente"],
+["Cuando usted va a una fiesta","Se queda hasta muy tarde y siente que sus energías crecen con el tiempo","Se retira temprano y siente que su energía se reduce conforme pasan las horas"],
+["A veces le atraen más","Las personas sensibles","Las personas imaginativas"],
+["Se interesa más","Por lo que es real, lo concreto, lo existente","Por lo que es posible, lo potencial"],
+["Cuando usted juzga a otras personas es influido","Más por leyes, normas y criterios ya establecidos que por las circunstancias","Más por las circunstancias que por las leyes, normas o criterios formales"],
+["Cuando se relaciona o se dirige a otras personas en su trabajo, su inclinación es más","Objetiva, racional, analítica","Personal, afectiva"],
+["En general, usted tiende a ser","Puntual en sus responsabilidades","Algo impuntual, a veces se atrasa"],
+["Qué le molesta a usted más","Tener sus cosas sin terminar","Tener sus cosas terminadas"],
+["En los grupos sociales usted se mantiene","Informado de lo que le pasa a otros","Aparte de las noticias sobre lo que le pasa a otros"],
+["Cuando debe hacer cosas ordinarias, normales, que personas también hacen","Usted las hace en forma convencional, similar a los otros","Usted las hace a su propia manera"],
+["Los escritores deberían","Decir las cosas directa y claramente","Expresar las cosas más bien en forma de analogías, metáforas, imaginativamente"],
+["Qué le atrae a usted más","La consistencia en el razonamiento","La armonía en las relaciones humanas"],
+["Usted se siente mejor emitiendo","Juicios y decisiones lógicas, racionales, basadas en hechos, datos y razonamiento","Juicios y decisiones basadas en valores y principios"],
+["Cómo prefiere usted las cosas","Establecidas y decididas, muy planeadas","No establecidas y no decididas, con flexibilidad"],
+["Diría usted que se considera una persona","Muy seria, determinada","Flexible, abierta"],
+["Cuando usted va a hacer una llamada telefónica","Rara vez repasa qué es lo que va a decir en forma completa","Repasa lo que va a decir"],
+["Los hechos","Hablan por sí mismos y deben juzgarse directamente","Ilustran principios, pueden ser relativos"],
+["Las personas visionarias que piensan mucho en el futuro","Son algo molestas","Son fascinantes"],
+["Usted es una persona","Que actúa con cabeza fría","Que actúa con corazón caliente"],
+["Espero","Dejar de aplicar normas o reglamentos","Dejar de ser compasivo"],
+["Uno debería dejar que los eventos ocurrieran","Solo por cuidadosa elección, planeadamente","De acuerdo con la suerte o al azar, con flexibilidad"],
+["Usted se siente mejor","Habiendo comprado algo","Habiendo tenido la opción para comprar sin haberlo hecho"],
+["Cuando usted está con otra persona","Inicia la conversación","Espera que la otra persona la inicie"],
+["El sentido común es","Raramente cuestionable","Frecuentemente cuestionable"],
+["Usted aprecia más en los niños","Que ellos hagan uso de sus propias habilidades, que practiquen las cosas, que hagan labores físicas","Que ellos ejerciten sus fantasías, su imaginación, que hagan juegos mentales"],
+["En la toma de decisiones, usted se siente mejor considerando","Criterios fijos (estándares)","Sentimientos"],
+["Es usted","Más firme que gentil","Más gentil que firme"],
+["Qué es más admirable","La habilidad para organizar y ser metódico","La habilidad para aceptarse y ejecutar las cosas flexiblemente"],
+["Qué valora más usted","Lo definitivo","Lo flexible"],
+["Cuando usted experimenta nuevas relaciones interpersonales","Se siente con más estímulo y energía","Siente que su energía se reduce"],
+["Usted es frecuentemente","Una persona de tipo práctico","Una persona de tipo imaginativo"],
+["Usted tiende más a","Ver cómo otros pueden ser útiles, cómo hacen o concretan las cosas","Ver cómo otros perciben, piensan e imaginan"],
+["Qué le satisface más","Discutir un asunto exhaustivamente antes de decidir sobre el mismo","Arribar rápidamente a una decisión sobre un asunto"],
+["Qué le controla a usted más","El cerebro","El corazón"],
+["Se siente usted mejor con un trabajo","Contratado, fijo, permanente","Hecho en forma casual, temporal"],
+["Tiende usted a buscar","Lo ordenado","Lo que salga"],
+["Usted prefiere","Muchos amigos y pocos contactos con ellos","Pocos amigos y muchos contactos con ellos"],
+["Usted busca más","Los hechos","Los principios"],
+["Qué le interesa a usted más","Producción y distribución","Diseño e investigación"],
+["Cuál frase le agradaría a usted escuchar más acerca de usted mismo","“Esa es una persona muy lógica”","“Esa es una persona muy emotiva”"],
+["En usted mismo valora más","Ser seguro, no tener dudas","Ser fiel, devoto, comprometido"],
+["Qué prefiere usted con más frecuencia","Afirmaciones finales e inalterables","Afirmaciones preliminares y tentativas"],
+["Usted se siente más confortable","Después de tomar una decisión","Antes de tomar una decisión"],
+["Usted","Habla fácil y largamente con extraños","Encuentra poco que decir a los extraños"],
+["Usted confía más en su","Experiencia","Corazonadas, intuición"],
+["Usted se percibe como una persona","Más práctica que ingeniosa","Más ingeniosa que práctica"],
+["Cuál persona merece más reconocimiento","Una que guíe su razonamiento con razonamiento claro y lógico","Una que guíe su desempeño con sentimientos profundos"],
+["Usted tiende a ser más","Objetivo, lógico","Empático, subjetivo"],
+["Usted prefiere","Estar seguro de que las cosas y detalles estén bien arreglados","Dejar que las cosas pasen, con flexibilidad"],
+["En las relaciones personales, las cosas deberían","Ser negociadas, definidas, muy claras","Ser circunstanciales, espontáneas"],
+["Cuando el teléfono suena","Usted quiere ser el primero en contestar","Usted desea que alguien más lo conteste"],
+["Qué aprecia más en una persona","Un fuerte sentido de la realidad","Una viva imaginación"],
+["Usted es más atraído por","Lo fundamental, lo básico en cada situación","Lo sobresaliente, lo distinto en cada situación"],
+["Qué error es más grave","Ser demasiado apasionado","Ser demasiado objetivo"],
+["Usted se ve a sí mismo básicamente como","Una persona de “cabeza dura”","Una persona de “corazón suave”"],
+["Qué situación le atrae más","Lo estructurado y programado","Lo no estructurado y no programado"],
+["Usted es una persona","Más rutinaria que caprichosa o antojadiza","Más caprichosa y antojadiza que rutinaria"],
+["Usted es una persona más inclinada a","Interactuar con facilidad con otras personas","Ser reservada, con inclinación a interactuar con muy pocas personas"],
+["En lo escrito usted prefiere","Más lo literal","Más lo figurativo"],
+["Es más difícil para usted","Identificarse con otros","Utilizar a otros"],
+["Qué desea más para usted mismo","Claridad de razonamiento","Tener una fuerte pasión hacia otros"],
+["Qué podría ser peor","Ser indiscriminado, parecido a los otros, con criterios similares a los de otras personas","Ser muy crítico, algo inconforme"],
+["Usted prefiere acontecimientos y eventos","Planeados","No planeados"],
+["Usted tiende a ser una persona","Más deliberada y planeadora que espontánea","Más espontánea que deliberada y planeadora"]
+];
+
+/* ===== Columnas de la hoja de respuestas (números de pregunta) ===== */
+const COLS = [
+  [1,8,15,22,29,36,43,50,57,64],   // col 1 -> E / I
+  [2,9,16,23,30,37,44,51,58,65],   // col 2 -> S / N (parte 1)
+  [3,10,17,24,31,38,45,52,59,66],  // col 3 -> S / N (parte 2)
+  [4,11,18,25,32,39,46,53,60,67],  // col 4 -> T / F (parte 1)
+  [5,12,19,26,33,40,47,54,61,68],  // col 5 -> T / F (parte 2)
+  [6,13,20,27,34,41,48,55,62,69],  // col 6 -> J / P (parte 1)
+  [7,14,21,28,35,42,49,56,63,70]   // col 7 -> J / P (parte 2)
+];
+
+/* ===== Descripciones de los 16 tipos (contenido propio, ampliado) ===== */
+const TIPOS = {
+  ISTJ:{apodo:"Logista",desc:"Persona íntegra, práctica y de dedicación incansable al deber. Responsable, metódica y confiable: completa cada tarea importante con precisión y paciencia. Valora las tradiciones, las normas y el trabajo bien hecho.",
+    fortalezas:["Confiabilidad y fuerte sentido del deber","Atención al detalle y buena organización","Perseverancia ante tareas largas y exigentes"],
+    desafios:["Puede resistirse a cambios repentinos","A veces es demasiado rígido con las reglas","Le cuesta expresar sus emociones abiertamente"],
+    entorno:"Ambientes estructurados, con procesos claros, jerarquías definidas y objetivos concretos.",
+    compatibles:[{tipo:"ESFP",motivo:"aporta espontaneidad y disfrute del presente"},{tipo:"ESTP",motivo:"complementa con acción práctica y flexibilidad"}]},
+  ISFJ:{apodo:"Defensor",desc:"Protector dedicado y cálido, siempre listo para cuidar y apoyar a sus seres queridos. Combina meticulosidad con una gran sensibilidad hacia las necesidades de los demás.",
+    fortalezas:["Gran capacidad de cuidado y apoyo","Memoria detallada de las necesidades ajenas","Lealtad y compromiso constante"],
+    desafios:["Tiende a sacrificar sus propias necesidades","Le cuesta decir «no»","Evita el conflicto incluso cuando es necesario"],
+    entorno:"Espacios colaborativos donde pueda cuidar del bienestar del equipo y sentirse útil.",
+    compatibles:[{tipo:"ESFP",motivo:"comparte calidez pero suma espontaneidad"},{tipo:"ESTP",motivo:"trae energía y acción a su cuidado detallista"}]},
+  INFJ:{apodo:"Abogado",desc:"Idealista tranquilo pero muy determinado, con un fuerte sentido de propósito. Busca ayudar a los demás y dejar una huella positiva en el mundo.",
+    fortalezas:["Visión profunda de las personas y situaciones","Fuerte sentido de propósito","Creatividad puesta al servicio de un ideal"],
+    desafios:["Perfeccionismo que puede agotar su energía","Dificultad para poner límites","Tendencia a aislarse bajo estrés"],
+    entorno:"Roles con propósito claro, autonomía y contacto significativo con personas.",
+    compatibles:[{tipo:"ENFP",motivo:"comparte visión idealista con energía extrovertida"},{tipo:"ENTP",motivo:"estimula sus ideas con debate y novedad"}]},
+  INTJ:{apodo:"Arquitecto",desc:"Pensador imaginativo y estratégico, con un plan para todo. Independiente, analítico y orientado a mejorar sistemas e ideas constantemente.",
+    fortalezas:["Pensamiento estratégico de largo plazo","Independencia intelectual","Capacidad para mejorar sistemas complejos"],
+    desafios:["Puede parecer distante o poco empático","Le cuesta delegar o confiar en otros","Impaciencia frente a la ineficiencia ajena"],
+    entorno:"Proyectos que exijan diseñar soluciones o estrategias con alto grado de autonomía.",
+    compatibles:[{tipo:"ENFP",motivo:"aporta calidez y espontaneidad a su lógica"},{tipo:"ENTP",motivo:"reta sus ideas y suma energía creativa"}]},
+  ISTP:{apodo:"Virtuoso",desc:"Experimentador práctico y audaz, hábil con herramientas y soluciones concretas. Aprende haciendo y mantiene la calma bajo presión.",
+    fortalezas:["Solución práctica de problemas","Calma y aplomo bajo presión","Habilidad técnica y manual"],
+    desafios:["Puede parecer desconectado emocionalmente","Evita compromisos a largo plazo","Se aburre con la rutina repetitiva"],
+    entorno:"Trabajo práctico y variado, con libertad para experimentar y resolver sobre la marcha.",
+    compatibles:[{tipo:"ESFJ",motivo:"aporta calidez social y estructura"},{tipo:"ESTJ",motivo:"complementa con organización y dirección"}]},
+  ISFP:{apodo:"Aventurero",desc:"Artista flexible y encantador, siempre dispuesto a explorar y experimentar algo nuevo. Vive el presente y valora la libertad personal.",
+    fortalezas:["Sensibilidad estética y creativa","Adaptabilidad ante lo nuevo","Autenticidad y coherencia con sus valores"],
+    desafios:["Evita la confrontación directa","Le cuesta planear a largo plazo","Puede subestimar sus propios logros"],
+    entorno:"Espacios flexibles que permitan expresión creativa y libertad de movimiento.",
+    compatibles:[{tipo:"ESTJ",motivo:"aporta estructura y dirección clara"},{tipo:"ESFJ",motivo:"suma calidez social y organización"}]},
+  INFP:{apodo:"Mediador",desc:"Persona poética, amable y altruista, siempre dispuesta a ayudar una buena causa. Guiada por sus valores y su imaginación.",
+    fortalezas:["Empatía profunda y autenticidad","Creatividad guiada por valores propios","Capacidad de inspirar a otros"],
+    desafios:["Autocrítica excesiva","Evita conflictos importantes","Dificultad para concretar ideas en acciones"],
+    entorno:"Roles con propósito, creatividad y flexibilidad, alineados a sus valores personales.",
+    compatibles:[{tipo:"ENFJ",motivo:"aporta dirección y ánimo a sus ideales"},{tipo:"ENTJ",motivo:"ayuda a estructurar y ejecutar su visión"}]},
+  INTP:{apodo:"Lógico",desc:"Inventor innovador con una sed insaciable de conocimiento. Disfruta analizando teorías, patrones y problemas complejos.",
+    fortalezas:["Pensamiento analítico profundo","Curiosidad intelectual constante","Originalidad para resolver problemas"],
+    desafios:["Procrastina en tareas rutinarias","Le cuesta comunicar ideas de forma simple","Puede parecer distante emocionalmente"],
+    entorno:"Ambientes intelectualmente estimulantes, con libertad para investigar y experimentar.",
+    compatibles:[{tipo:"ENTJ",motivo:"convierte sus ideas en planes de acción"},{tipo:"ENFJ",motivo:"aporta calidez y conexión humana"}]},
+  ESTP:{apodo:"Emprendedor",desc:"Persona enérgica, perceptiva y orientada a la acción. Disfruta vivir al límite y resolver problemas sobre la marcha con pragmatismo.",
+    fortalezas:["Acción rápida y pragmática","Facilidad para resolver crisis","Energía y adaptabilidad social"],
+    desafios:["Impulsividad en decisiones importantes","Puede evitar la planificación a largo plazo","Se aburre con tareas muy teóricas"],
+    entorno:"Entornos dinámicos, con retos concretos y resultados inmediatos.",
+    compatibles:[{tipo:"ISFJ",motivo:"aporta estabilidad y cuidado del detalle"},{tipo:"ISTJ",motivo:"complementa con estructura y método"}]},
+  ESFP:{apodo:"Animador",desc:"Espontáneo, entusiasta y sociable: la vida nunca es aburrida a su lado. Disfruta el momento y contagia energía positiva.",
+    fortalezas:["Entusiasmo contagioso","Gran habilidad social","Disfrute genuino del presente"],
+    desafios:["Le cuesta planificar a futuro","Evita temas serios o conflictivos","Puede distraerse con facilidad"],
+    entorno:"Espacios sociales, dinámicos, con interacción constante con personas.",
+    compatibles:[{tipo:"ISTJ",motivo:"aporta estructura y compromiso"},{tipo:"ISFJ",motivo:"suma estabilidad y cuidado"}]},
+  ENFP:{apodo:"Activista",desc:"Espíritu libre, creativo y sociable, que siempre encuentra una razón para sonreír. Conecta ideas y personas con entusiasmo genuino.",
+    fortalezas:["Creatividad y entusiasmo genuino","Facilidad para conectar con personas","Visión de posibilidades futuras"],
+    desafios:["Dificultad para mantener el enfoque","Puede sobrecomprometerse","Evita rutinas y estructuras rígidas"],
+    entorno:"Proyectos creativos con libertad, variedad y contacto humano constante.",
+    compatibles:[{tipo:"INTJ",motivo:"aporta enfoque estratégico a sus ideas"},{tipo:"INFJ",motivo:"comparte visión profunda con más estructura"}]},
+  ENTP:{apodo:"Innovador",desc:"Pensador curioso y audaz que no puede resistirse a un reto intelectual. Disfruta debatir ideas y encontrar nuevas posibilidades.",
+    fortalezas:["Pensamiento rápido y creativo","Habilidad para debatir ideas","Adaptabilidad ante lo nuevo"],
+    desafios:["Le cuesta terminar lo que empieza","Puede discutir por el simple placer de debatir","Evita rutinas y detalles operativos"],
+    entorno:"Ambientes innovadores donde pueda generar y poner a prueba ideas nuevas.",
+    compatibles:[{tipo:"INFJ",motivo:"aporta profundidad y sentido de propósito"},{tipo:"INTJ",motivo:"ayuda a estructurar sus ideas"}]},
+  ESTJ:{apodo:"Ejecutivo",desc:"Administrador excelente, insuperable gestionando personas y procesos. Organizado, directo y comprometido con el orden y los resultados.",
+    fortalezas:["Organización y liderazgo natural","Orientación clara a resultados","Sentido práctico de la responsabilidad"],
+    desafios:["Puede ser demasiado rígido o directivo","Le cuesta adaptarse a cambios repentinos","Prioriza tareas sobre emociones ajenas"],
+    entorno:"Roles de liderazgo con procesos claros y objetivos medibles.",
+    compatibles:[{tipo:"ISFP",motivo:"aporta sensibilidad y flexibilidad"},{tipo:"ISTP",motivo:"suma pragmatismo con menos rigidez"}]},
+  ESFJ:{apodo:"Cónsul",desc:"Persona extraordinariamente atenta, sociable y popular, siempre dispuesta a ayudar. Cuida la armonía del grupo y el bienestar de todos.",
+    fortalezas:["Gran habilidad para organizar personas","Calidez y atención genuina","Compromiso con la armonía del grupo"],
+    desafios:["Busca aprobación externa en exceso","Le cuesta manejar el conflicto directo","Puede descuidar sus propias necesidades"],
+    entorno:"Equipos colaborativos donde el cuidado mutuo y la cortesía sean valorados.",
+    compatibles:[{tipo:"ISTP",motivo:"aporta independencia y pragmatismo"},{tipo:"ISFP",motivo:"suma autenticidad y calma"}]},
+  ENFJ:{apodo:"Protagonista",desc:"Líder carismático e inspirador, capaz de cautivar y motivar a quienes le escuchan. Orientado al crecimiento de las personas.",
+    fortalezas:["Liderazgo carismático e inspirador","Empatía y capacidad de motivar","Visión clara del potencial ajeno"],
+    desafios:["Puede descuidar sus propias necesidades","Dificultad para recibir críticas","Tendencia a sobreextenderse ayudando a otros"],
+    entorno:"Roles de liderazgo centrados en el desarrollo y crecimiento de personas.",
+    compatibles:[{tipo:"INFP",motivo:"comparte valores con más profundidad interior"},{tipo:"INTP",motivo:"aporta análisis y perspectiva lógica"}]},
+  ENTJ:{apodo:"Comandante",desc:"Líder audaz, imaginativo y de voluntad fuerte, que siempre encuentra un camino o lo crea. Estratégico y orientado a metas.",
+    fortalezas:["Liderazgo estratégico y decidido","Capacidad de ejecutar grandes metas","Confianza para tomar decisiones difíciles"],
+    desafios:["Puede ser impaciente con procesos lentos","Tiende a priorizar resultados sobre sentimientos","Le cuesta delegar el control"],
+    entorno:"Posiciones de liderazgo con metas ambiciosas y alto impacto.",
+    compatibles:[{tipo:"INFP",motivo:"aporta sensibilidad y valores profundos"},{tipo:"INTP",motivo:"suma creatividad analítica"}]}
+};
+
+/* ===== Explicación de cada letra de las 4 dicotomías ===== */
+const LETRAS = {
+  E:{nombre:"Extroversión",frase:"Te energizas con la interacción social y el mundo exterior.",icon:"⚡"},
+  I:{nombre:"Introversión", frase:"Te energizas en la reflexión interior y en espacios tranquilos.",icon:"⚡"},
+  S:{nombre:"Sensación",    frase:"Confías en los hechos concretos y la experiencia directa.",icon:"🔍"},
+  N:{nombre:"Intuición",    frase:"Confías en los patrones, posibilidades e ideas abstractas.",icon:"🔍"},
+  T:{nombre:"Pensamiento",  frase:"Decides con base en la lógica y el análisis objetivo.",icon:"⚖️"},
+  F:{nombre:"Sentimiento",  frase:"Decides con base en tus valores y el impacto en las personas.",icon:"⚖️"},
+  J:{nombre:"Juicio",       frase:"Prefieres la organización, la planificación y el cierre.",icon:"🗂️"},
+  P:{nombre:"Percepción",   frase:"Prefieres la flexibilidad y mantener las opciones abiertas.",icon:"🗂️"}
+};
+
+/* ================= ESTADO ================= */
+let nombreUsuario = "", correoUsuario = "";
+const respuestas = new Array(71).fill(null); // índice 1..70
+
+/* ===== Secciones de 10 preguntas (7 secciones para las 70 preguntas) ===== */
+const SECCIONES = [];
+for(let s=0; s<7; s++){
+  const arr = [];
+  for(let n=s*10+1; n<=s*10+10; n++) arr.push(n);
+  SECCIONES.push(arr);
+}
+let seccionActual = 0;
+
+/* ===== Mensajes de felicitación por sección completada ===== */
+const FELICITACIONES = [
+  {emoji:"🎉", titulo:"¡Excelente arranque!", texto:"Completó la primera sección. Vamos con todo, ya tiene el ritmo agarrado."},
+  {emoji:"💪", titulo:"¡Muy bien!", texto:"Dos secciones completadas. Su concentración va muy bien, continuemos."},
+  {emoji:"🌟", titulo:"¡Vamos a la mitad!", texto:"Tres secciones listas. Ya está más cerca de conocer su tipo de personalidad."},
+  {emoji:"🚀", titulo:"¡Justo a la mitad!", texto:"40 de 70 preguntas respondidas. Su avance es constante, ¡siga así!"},
+  {emoji:"🔥", titulo:"¡Gran progreso!", texto:"Cinco secciones completadas. Solo quedan dos tramos más para terminar."},
+  {emoji:"✨", titulo:"¡Casi lo logra!", texto:"Seis secciones completadas. Falta solamente la última sección."},
+  {emoji:"🏁", titulo:"¡Última sección completada!", texto:"Respondió las 70 preguntas. Presione «Calcular mi resultado» para ver su tipo MBTI."}
+];
+
+/* ================= FECHA (DD/MM/AAAA) ================= */
+function fechaHoy(){
+  const d = new Date();
+  const dd = String(d.getDate()).padStart(2,"0");
+  const mm = String(d.getMonth()+1).padStart(2,"0");
+  return `${dd}/${mm}/${d.getFullYear()}`;
+}
+document.getElementById("fechaHeader").textContent = fechaHoy();
+document.getElementById("fechaPortada").textContent = fechaHoy();
+
+/* ================= NAVEGACIÓN ================= */
+function mostrar(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ================= PANTALLA 1 -> 2 ================= */
+function iniciarTest(){
+  const n = document.getElementById("nombre").value.trim();
+  const c = document.getElementById("correo").value.trim();
+  const err = document.getElementById("errPortada");
+  if(n.length < 3){ err.style.display="block"; return; }
+  err.style.display="none";
+  nombreUsuario = n; correoUsuario = c;
+  document.getElementById("whoNombre").textContent = n;
+  document.getElementById("whoFecha").textContent = (c ? c + " · " : "") + fechaHoy();
+  seccionActual = 0;
+  construirDots();
+  construirSeccion(0);
+  mostrar("scr-test");
+}
+
+/* ================= PUNTOS INDICADORES DE SECCIÓN ================= */
+function construirDots(){
+  const dots = document.getElementById("seccionDots");
+  dots.innerHTML = "";
+  for(let i=0;i<SECCIONES.length;i++){
+    const d = document.createElement("span");
+    d.id = "dot"+i;
+    dots.appendChild(d);
+  }
+  actualizarDots();
+}
+function actualizarDots(){
+  for(let i=0;i<SECCIONES.length;i++){
+    const d = document.getElementById("dot"+i);
+    const respondidasEnSeccion = SECCIONES[i].filter(n=>respuestas[n]).length;
+    d.classList.toggle("done", respondidasEnSeccion===10);
+    d.classList.toggle("current", i===seccionActual);
+  }
+}
+
+/* ================= RENDER DE UNA SECCIÓN (10 PREGUNTAS) ================= */
+function construirSeccion(idx){
+  seccionActual = idx;
+  const cont = document.getElementById("listaPreguntas");
+  cont.innerHTML = "";
+  SECCIONES[idx].forEach(num=>{
+    const p = PREGUNTAS[num-1];
+    const card = document.createElement("div");
+    card.className = "q-card"; card.id = "q"+num;
+    card.innerHTML = `
+      <div class="q-num">${num}</div>
+      <div>
+        <div class="q-text">${p[0]}</div>
+        <div class="q-opts">
+          <span><b>A)</b> ${p[1]}</span>
+          <span><b>B)</b> ${p[2]}</span>
+        </div>
+      </div>
+      <div class="q-select">
+        <select onchange="responder(${num}, this)">
+          <option value="">— Seleccione —</option>
+          <option value="A" ${respuestas[num]==="A"?"selected":""}>A</option>
+          <option value="B" ${respuestas[num]==="B"?"selected":""}>B</option>
+        </select>
+      </div>`;
+    if(respuestas[num]) card.classList.add("answered");
+    cont.appendChild(card);
+  });
+
+  document.getElementById("seccionNum").textContent = idx+1;
+  document.getElementById("seccionActualTxt").textContent = idx+1;
+  document.getElementById("btnAnterior").style.display = idx===0 ? "none" : "inline-flex";
+  document.getElementById("btnSiguiente").textContent = idx===SECCIONES.length-1 ? "Calcular mi resultado ✓" : "Siguiente sección →";
+  document.getElementById("errTest").style.display = "none";
+  actualizarDots();
+  actualizarProgreso();
+}
+
+function responder(num, sel){
+  respuestas[num] = sel.value || null;
+  const card = document.getElementById("q"+num);
+  card.classList.toggle("answered", !!sel.value);
+  sel.classList.remove("missing");
+  actualizarProgreso();
+}
+
+function actualizarProgreso(){
+  const contestadas = respuestas.filter(r=>r).length;
+  document.getElementById("progTxt").textContent = contestadas+" / 70";
+  document.getElementById("progFill").style.width = (contestadas/70*100)+"%";
+
+  const seccion = SECCIONES[seccionActual];
+  const contestadasSeccion = seccion.filter(n=>respuestas[n]).length;
+  document.getElementById("progSecTxt").textContent = contestadasSeccion+" / 10";
+  document.getElementById("progSecFill").style.width = (contestadasSeccion/10*100)+"%";
+  document.getElementById("btnSiguiente").disabled = contestadasSeccion < 10;
+  actualizarDots();
+}
+
+/* ================= NAVEGACIÓN ENTRE SECCIONES ================= */
+function seccionAnterior(){
+  if(seccionActual===0) return;
+  construirSeccion(seccionActual-1);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function siguienteSeccion(){
+  const seccion = SECCIONES[seccionActual];
+  const faltan = seccion.filter(n=>!respuestas[n]);
+  const err = document.getElementById("errTest");
+  if(faltan.length){
+    err.textContent = "Faltan por responder en esta sección: "+faltan.join(", ");
+    err.style.display = "block";
+    faltan.forEach(n=>document.querySelector("#q"+n+" select").classList.add("missing"));
+    document.getElementById("q"+faltan[0]).scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
+  err.style.display = "none";
+
+  if(seccionActual === SECCIONES.length-1){
+    calcular();
+    return;
+  }
+  mostrarFelicitacion(seccionActual);
+}
+
+/* ================= PANTALLA DE FELICITACIÓN ================= */
+function mostrarFelicitacion(idxSeccionCompletada){
+  const f = FELICITACIONES[idxSeccionCompletada];
+  document.getElementById("congratsEmoji").textContent = f.emoji;
+  document.getElementById("congratsTitulo").textContent = f.titulo;
+  document.getElementById("congratsTexto").textContent = f.texto;
+  const contestadas = respuestas.filter(r=>r).length;
+  document.getElementById("congratsProgTxt").textContent = contestadas+" / 70";
+  document.getElementById("congratsProgFill").style.width = (contestadas/70*100)+"%";
+  document.getElementById("congratsOverlay").classList.add("active");
+}
+
+function continuarSeccion(){
+  document.getElementById("congratsOverlay").classList.remove("active");
+  construirSeccion(seccionActual+1);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ================= CÁLCULO MBTI ================= */
+function calcular(){
+  // Validación: respuesta única obligatoria en las 70
+  const faltan = [];
+  for(let i=1;i<=70;i++){ if(!respuestas[i]) faltan.push(i); }
+  const err = document.getElementById("errTest");
+  if(faltan.length){
+    err.textContent = "Faltan por responder "+faltan.length+" pregunta(s): "+faltan.slice(0,12).join(", ")+(faltan.length>12?"…":"");
+    err.style.display = "block";
+    faltan.forEach(n=>document.querySelector("#q"+n+" select").classList.add("missing"));
+    document.getElementById("q"+faltan[0]).scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
+  err.style.display = "none";
+
+  // Conteo A/B por columna (idéntico a la hoja de respuestas)
+  const conteo = COLS.map(col=>{
+    let a=0,b=0;
+    col.forEach(n=> respuestas[n]==="A" ? a++ : b++);
+    return {a,b};
+  });
+
+  const EI = {A:conteo[0].a, B:conteo[0].b};                       // E vs I
+  const SN = {A:conteo[1].a+conteo[2].a, B:conteo[1].b+conteo[2].b}; // S vs N
+  const TF = {A:conteo[3].a+conteo[4].a, B:conteo[3].b+conteo[4].b}; // T vs F
+  const JP = {A:conteo[5].a+conteo[6].a, B:conteo[5].b+conteo[6].b}; // J vs P
+
+  // Mayor gana; empate favorece la segunda letra (I, N, F, P)
+  const tipo =
+    (EI.A > EI.B ? "E" : "I") +
+    (SN.A > SN.B ? "S" : "N") +
+    (TF.A > TF.B ? "T" : "F") +
+    (JP.A > JP.B ? "J" : "P");
+
+  mostrarResultado(tipo, EI, SN, TF, JP, conteo);
+}
+
+function mostrarResultado(tipo, EI, SN, TF, JP, conteo){
+  const t = TIPOS[tipo];
+
+  // Letra por letra con animación de aparición
+  document.getElementById("resTipo").innerHTML = tipo.split("").map(c=>`<span>${c}</span>`).join("");
+  document.getElementById("resApodo").textContent = "«" + t.apodo + "»";
+  document.getElementById("resPersona").textContent = nombreUsuario + " · " + fechaHoy();
+  document.getElementById("descTitulo").textContent = "Personalidad " + t.apodo + " (" + tipo + ")";
+  document.getElementById("descTexto").textContent = t.desc;
+  const link = document.getElementById("descLink");
+  link.href = "https://www.16personalities.com/es/personalidad-" + tipo.toLowerCase();
+  link.textContent = "16personalities.com/es/personalidad-" + tipo.toLowerCase();
+
+  // ---- Resumen "en pocas palabras" ----
+  const resumen = document.getElementById("resResumen");
+  resumen.innerHTML = "";
+  tipo.split("").forEach(letra=>{
+    const l = LETRAS[letra];
+    resumen.innerHTML += `
+      <div class="resumen-card">
+        <div class="icon">${l.icon}</div>
+        <div class="letra">${letra}</div>
+        <div class="nombre">${l.nombre}</div>
+        <div class="frase">${l.frase}</div>
+      </div>`;
+  });
+
+  // ---- Tarjetas por dimensión (con % y explicación desplegable) ----
+  const dims = [
+    ["Energía","E","I",EI,10,"Extroversión","Introversión"],
+    ["Información","S","N",SN,20,"Sensorial","Intuitivo"],
+    ["Decisiones","T","F",TF,20,"Racional","Emocional"],
+    ["Estilo de vida","J","P",JP,20,"Estructurado","Perceptivo"]
+  ];
+  const grid = document.getElementById("resDims");
+  grid.innerHTML = "";
+  dims.forEach(([titulo, la, lb, d, total, na, nb], i)=>{
+    const ganaA = d.A > d.B;
+    const win = ganaA ? la : lb;
+    const winName = ganaA ? na : nb;
+    const pctA = Math.round(d.A/total*100);
+    const pctB = 100 - pctA;
+    grid.innerHTML += `
+      <div class="dim-card">
+        <h3>${titulo}</h3>
+        <div class="dim-row">
+          <div class="dim-letter">${la}</div>
+          <div class="dim-track"><div class="dim-fill" data-w="${pctA}" style="background:var(--a-col)"></div></div>
+          <div class="dim-val">${pctA}%</div>
+        </div>
+        <div class="dim-row">
+          <div class="dim-letter">${lb}</div>
+          <div class="dim-track"><div class="dim-fill" data-w="${pctB}" style="background:var(--b-col)"></div></div>
+          <div class="dim-val">${pctB}%</div>
+        </div>
+        <div class="dim-winner">${win}<small>${winName}</small></div>
+        <button class="dim-toggle" onclick="toggleExplain(${i})">¿Qué significa? ↓</button>
+        <div class="dim-explain" id="explain${i}">
+          <div class="fila"><b>${la} · ${LETRAS[la].nombre}${win===la?" (tu resultado)":""}:</b> ${LETRAS[la].frase}</div>
+          <div class="fila"><b>${lb} · ${LETRAS[lb].nombre}${win===lb?" (tu resultado)":""}:</b> ${LETRAS[lb].frase}</div>
+        </div>
+      </div>`;
+  });
+  // animar barras después de insertarlas en el DOM
+  setTimeout(()=>{
+    document.querySelectorAll("#resDims .dim-fill").forEach(el=>{
+      el.style.width = el.dataset.w + "%";
+    });
+  }, 60);
+
+  // ---- Fortalezas / desafíos / entorno / compatibilidad ----
+  document.getElementById("listaFortalezas").innerHTML = t.fortalezas.map(f=>`<li>${f}</li>`).join("");
+  document.getElementById("listaDesafios").innerHTML = t.desafios.map(f=>`<li>${f}</li>`).join("");
+  document.getElementById("textoEntorno").textContent = t.entorno;
+  document.getElementById("listaCompatibles").innerHTML = t.compatibles.map(c=>`
+    <div class="compat-chip"><span class="tipo-mini">${c.tipo}</span>${c.motivo}</div>
+  `).join("");
+
+  // ---- Tabla estilo hoja de respuestas ----
+  const dimCol = ["E / I","S / N","S / N","T / F","T / F","J / P","J / P"];
+  let html = "<tr><th>Columna</th><th>Preguntas</th><th>Dimensión</th><th>Total A</th><th>Total B</th></tr>";
+  COLS.forEach((col,i)=>{
+    html += `<tr><td>${i+1}</td><td class="mono">${col.join(", ")}</td><td>${dimCol[i]}</td><td>${conteo[i].a}</td><td>${conteo[i].b}</td></tr>`;
+  });
+  html += `<tr><td colspan="3" style="text-align:right;font-weight:700">Sumas finales →</td>
+    <td class="sum">E:${EI.A} · S:${SN.A} · T:${TF.A} · J:${JP.A}</td>
+    <td class="sum">I:${EI.B} · N:${SN.B} · F:${TF.B} · P:${JP.B}</td></tr>`;
+  document.getElementById("tablaHoja").innerHTML = html;
+
+  mostrar("scr-result");
+  lanzarConfeti();
+}
+
+/* ================= TOGGLE "¿QUÉ SIGNIFICA?" ================= */
+function toggleExplain(i){
+  document.getElementById("explain"+i).classList.toggle("open");
+}
+
+/* ================= CONFETI DE CELEBRACIÓN ================= */
+function lanzarConfeti(){
+  const hero = document.getElementById("resHero");
+  document.querySelectorAll(".confetti-piece").forEach(el=>el.remove());
+  const colores = ["#D9A441","#0E7C7B","#FFFFFF","#B4552D","#9FC5CB"];
+  for(let i=0;i<36;i++){
+    const p = document.createElement("div");
+    p.className = "confetti-piece";
+    const size = 5 + Math.random()*6;
+    p.style.width = size+"px";
+    p.style.height = (size*0.4)+"px";
+    p.style.left = Math.random()*100+"%";
+    p.style.background = colores[Math.floor(Math.random()*colores.length)];
+    p.style.animationDuration = (1.4+Math.random()*1.2)+"s";
+    p.style.animationDelay = (Math.random()*.5)+"s";
+    hero.appendChild(p);
+    setTimeout(()=>p.remove(), 3200);
+  }
+}
+
+/* ================= REINICIAR ================= */
+function reiniciar(){
+  for(let i=1;i<=70;i++) respuestas[i] = null;
+  seccionActual = 0;
+  document.getElementById("nombre").value = "";
+  document.getElementById("correo").value = "";
+  document.getElementById("congratsOverlay").classList.remove("active");
+  mostrar("scr-portada");
+}
+</script>
+</body>
+</html>
